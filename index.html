@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Multilingual Language AI Chatbot</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <div class="chat-container">
+        <!-- Top Chat Header Layout -->
+        <header class="chat-header">
+            <div class="bot-info">
+                <h3>AI CHATBOX</h3>
+                <span id="bot-status">Online</span>
+            </div>
+            <div class="language-selector">
+                <select id="langSelect" onchange="changeLanguage()">
+                    <option value="en">English</option>
+                    <option value="hi">हिन्दी</option>
+                    <option value="ta">தமிழ்</option>
+                </select>
+            </div>
+        </header>
+
+        <!-- Message Logs Body Container -->
+        <main class="chat-messages" id="chatMessages">
+            <div class="message bot-message" id="welcomeMessage">
+                Hello! I am your AI assistant. How can I help you today?
+            </div>
+        </main>
+
+        <!-- Dynamic Form Fields Panel -->
+        <footer class="chat-input-area">
+            <input type="text" id="userInput" placeholder="Type a message..." onkeydown="handleKeyPress(event)">
+            <button onclick="sendMessage()">Send</button>
+        </footer>
+    </div>
+
+    <script>
+        // System localization layouts mapping
+        const translations = {
+            en: {
+                welcome: "Hello! I am your AI assistant. How can I help you today?",
+                placeholder: "Type a message...",
+                status: "Online",
+                fallback: "I understand you are asking something, but my small logic core only knows keywords like 'hello', 'java', 'html', or 'project' right now!"
+            },
+            hi: {
+                welcome: "नमस्ते! मैं आपका एआई सहायक हूँ। आज मैं आपकी क्या मदद कर सकता हूँ?",
+                placeholder: "संदेश लिखें...",
+                status: "ऑनलाइन",
+                fallback: "मैं समझता हूँ कि आप कुछ पूछ रहे हैं, लेकिन मेरे छोटे लॉजिक कोर को अभी केवल 'नमस्ते', 'जावा', 'एचटीएमएल' या 'प्रोजेक्ट' जैसे कीवर्ड ही पता हैं!"
+            },
+            ta: {
+                welcome: "வணக்கம்! நான் உங்கள் ஏஐ (AI) உதவியாளர். இன்று நான் உங்களுக்கு எவ்வாறு உதவ முடியும்?",
+                placeholder: "ஒரு செய்தியை தட்டச்சு செய்யவும்...",
+                status: "ஆன்லைனில்",
+                fallback: "நீங்கள் ஏதோ கேட்கிறீர்கள் என்று எனக்குப் புரிகிறது, ஆனால் எனது சிறிய லாஜிக் கோருக்கு இப்போது 'வணக்கம்', 'java', 'html' அல்லது 'project' போன்ற முக்கிய வார்த்தைகள் மட்டுமே தெரியும்!"
+            }
+        };
+
+        // Contextual AI localized definition banks
+        const aiKnowledgeBase = {
+            en: {
+                hello: "Hello there! Hope your project coding is going great.",
+                java: "Java is a popular, high-level, object-oriented programming language used heavily for building mobile apps (Android), large enterprise web software, and backend systems.",
+                html: "HTML stands for HyperText Markup Language. It's the standard backbone structure used to build web pages, just like this chatbot layout!",
+                project: "This Multilingual AI Chatbot is an excellent project! You can expand it later by connecting real APIs."
+            },
+            hi: {
+                hello: "नमस्ते! आशा है कि आपके प्रोजेक्ट की कोडिंग बेहतरीन चल रही होगी।",
+                java: "जावा (Java) एक लोकप्रिय, हाई-लेवल, ऑब्जेक्ट-오रिएंटेड प्रोग्रामिंग भाषा है जिसका उपयोग मोबाइल ऐप (Android) और बड़े एंटरप्राइज़ सॉफ़्टवेयर बनाने के लिए किया जाता है।",
+                html: "HTML का मतलब हाइपरटेक्स्ट मार्कअप लैंग्वेज है। यह वेब पेज बनाने के लिए इस्तेमाल की जाने वाली बुनियादी संरचना है, ठीक इसी चैटबॉट की तरह!",
+                project: "यह बहुभाषी एआई चैटबॉट एक बेहतरीन प्रोजेक्ट है! आप बाद में वास्तविक एपीआई को जोड़कर इसका विस्तार कर सकते हैं।"
+            },
+            ta: {
+                hello: "வணக்கம்! உங்கள் திட்டப்பணி (Project) குறியீட்டு முறை சிறப்பாக நடைபெற வாழ்த்துகிறேன்.",
+                java: "ஜாவா (Java) என்பது ஒரு பிரபலமான, உயர் மட்ட, ஆப்ஜெக்ட்-ஓரியண்டட் புரோகிராமிங் மொழியாகும். இது மொபைல் ஆப்ஸ் (Android) மற்றும் பெரிய நிறுவன வலை மென்பொருள்களை உருவாக்க பரவலாகப் பயன்படுத்தப்படுகிறது.",
+                html: "HTML என்பது HyperText Markup Language-ஐக் குறிக்கும். இது வலைப்பக்கங்களை உருவாக்கப் பயன்படும் நிலையான கட்டமைப்பு ஆகும், இந்த சாட்பாட் வடிவமைப்பு போல!",
+                project: "இந்த பன்மொழி ஏஐ சாட்பாட் ஒரு சிறந்த திட்டப்பணியாகும்! பின்னர் உண்மையான API-களை இணைப்பதன் மூலம் இதை நீங்கள் விரிவாக்கலாம்."
+            }
+        };
+
+        // Handles swapping system strings context on drop-down select changes
+        function changeLanguage() {
+            const lang = document.getElementById('langSelect').value;
+            
+            document.getElementById('userInput').placeholder = translations[lang].placeholder;
+            document.getElementById('bot-status').innerText = translations[lang].status;
+            
+            const chatMessages = document.getElementById('chatMessages');
+            chatMessages.innerHTML = '';
+            
+            const newWelcome = document.createElement('div');
+            newWelcome.className = 'message bot-message';
+            newWelcome.id = 'welcomeMessage';
+            newWelcome.innerText = translations[lang].welcome;
+            chatMessages.appendChild(newWelcome);
+        }
+
+        // Logic processing user data entry pipelines
+        function sendMessage() {
+            const inputField = document.getElementById('userInput');
+            const messageText = inputField.value.trim();
+            
+            if (messageText === '') return;
+
+            const chatMessages = document.getElementById('chatMessages');
+
+            // Append user input directly to conversation nodes
+            const userDiv = document.createElement('div');
+            userDiv.className = 'message user-message';
+            userDiv.innerText = messageText;
+            chatMessages.appendChild(userDiv);
+
+            inputField.value = '';
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+
+            // Delayed context AI text assessment engine
+            setTimeout(() => {
+                const currentLang = document.getElementById('langSelect').value;
+                const cleanInput = messageText.toLowerCase();
+                
+                let reply = translations[currentLang].fallback;
+
+                // Multilingual scanning rule maps
+                if (cleanInput.includes('java')) {
+                    reply = aiKnowledgeBase[currentLang].java;
+                } else if (
+                    cleanInput.includes('hello') || cleanInput.includes('hi') || 
+                    cleanInput.includes('नमस्ते') || cleanInput.includes('வணக்கம்') || 
+                    cleanInput.includes('நலம்')
+                ) {
+                    reply = aiKnowledgeBase[currentLang].hello;
+                } else if (cleanInput.includes('html')) {
+                    reply = aiKnowledgeBase[currentLang].html;
+                } else if (
+                    cleanInput.includes('project') || 
+                    cleanInput.includes('பிராஜெக்ட்') || 
+                    cleanInput.includes('प्रोजेक्ट')
+                ) {
+                    reply = aiKnowledgeBase[currentLang].project;
+                }
+
+                const botDiv = document.createElement('div');
+                botDiv.className = 'message bot-message';
+                botDiv.innerText = reply;
+                chatMessages.appendChild(botDiv);
+                chatMessages.scrollTop = chatMessages.scrollHeight;
+            }, 600);
+        }
+
+        // Handles keyboard form configurations properly inside modern input fields
+        function handleKeyPress(event) {
+            if (event.key === 'Enter') {
+                event.preventDefault(); // Blocks browser reload anomalies
+                sendMessage();
+            }
+        }
+    </script>
+</body>
+</html>

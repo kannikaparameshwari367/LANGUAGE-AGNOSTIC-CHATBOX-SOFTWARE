@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - PolyGlot AI</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <div class="auth-container">
+        <h2>Welcome User</h2>
+        <p>Login to access your Multilingual AI Chatbot</p>
+        
+        <div class="input-group">
+            <label for="username">Username</label>
+            <input type="text" id="username" placeholder="Enter 'admin'">
+        </div>
+        
+        <div class="input-group">
+            <label for="password">Password</label>
+            <input type="password" id="password" placeholder="Enter '1234'">
+        </div>
+        
+        <button class="auth-btn" onclick="validateLogin()">Login</button>
+        <p class="error-msg" id="errorField">Invalid Username or Password. Please try again!</p>
+    </div>
+
+    <script>
+        function validateLogin() {
+            const user = document.getElementById('username').value.trim();
+            const pass = document.getElementById('password').value.trim();
+            const errorField = document.getElementById('errorField');
+
+            // Default development credentials
+            if (user === 'admin' && pass === '1234') {
+                errorField.style.display = 'none';
+                // Transitions your screen over to the main app page smoothly
+                window.location.href = 'index.html';
+            } else {
+                errorField.style.display = 'block';
+            }
+        }
+
+        // Allows logging in by pressing Enter inside the input boxes too
+        document.addEventListener('keydown', function(event) {
+            if (event.key === 'Enter') {
+                validateLogin();
+            }
+        });
+    </script>
+</body>
+</html>
